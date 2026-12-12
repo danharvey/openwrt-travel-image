@@ -4,7 +4,20 @@
 # the LAN can't be routed. 192.168.8.1 matches the GL.iNet stock firmware, so
 # the router stays where its owner expects it after flashing. Only touches the
 # stock default: a LAN address set any other way is left alone.
-[ "$(uci -q get network.lan.ipaddr)" = "192.168.1.1" ] || exit 0
-uci set network.lan.ipaddr='192.168.8.1'
+#
+# config_generate writes the address as a CIDR list entry
+# (list ipaddr '192.168.1.1/24'); older configs use a plain option.
+case "$(uci -q get network.lan.ipaddr)" in
+	192.168.1.1/24)
+		uci delete network.lan.ipaddr
+		uci add_list network.lan.ipaddr='192.168.8.1/24'
+		;;
+	192.168.1.1)
+		uci set network.lan.ipaddr='192.168.8.1'
+		;;
+	*)
+		exit 0
+		;;
+esac
 uci commit network
 exit 0
