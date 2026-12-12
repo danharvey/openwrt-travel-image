@@ -37,6 +37,13 @@ changing `packages.txt` or `files/` publishes the next revision
 (`v25.12.6-1` → `v25.12.6-2`) rather than overwriting the previous image. A
 new OpenWrt version restarts the revision at `-1`.
 
+The image records its own release tag (without the leading `v`) in
+`/etc/openwrt_release_tag`, e.g. `25.12.6-2`. `/etc/openwrt_release` only
+carries the OpenWrt version, so this is how a running system tells which build
+revision it has, for example to skip an upgrade it already has. `sysupgrade`
+replaces it with the new image's copy; don't add it to `/etc/sysupgrade.conf`,
+or the old tag is restored over the new one.
+
 ## Installing
 
 From the GL.iNet stock firmware:
@@ -92,8 +99,9 @@ How a new image gets published:
    `packages.txt` and `files/` need reviewing first.
 4. **Digest-only updates** (the same tag rebuilt upstream) are disabled.
 5. Every push to `main` that touches `build.sh`, `packages.txt`, `files/` or
-   the workflow runs `.github/workflows/build.yml`, which builds the image and
-   publishes the next `v<version>-<build>` release.
+   the workflow runs `.github/workflows/build.yml`. That works out the next
+   `v<version>-<build>` tag, builds the image with it baked in, and publishes
+   the release.
 
 Things to keep in mind when changing this:
 
