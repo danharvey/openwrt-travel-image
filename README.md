@@ -72,6 +72,16 @@ reset while powering on until the LED pattern changes, then browse to
   hotel, cafe and home networks hand out, and an uplink on the same subnet as
   the LAN can't be routed. 192.168.8.1 is also the GL.iNet stock address. Only
   the stock default is changed; a LAN address set any other way is left alone.
+- **A `tailscale` firewall zone** (`files/etc/uci-defaults/20-tailscale-zone`)
+  accepts input on `tailscale0`, so the router can be managed over the tailnet
+  once you log in; your tailnet's access policy decides who gets through.
+  Stock OpenWrt has no zone for it, so everything arriving over Tailscale is
+  rejected. Nothing arrives there until you run `tailscale up`. The zone
+  matches the device, with no netifd interface on `tailscale0`: a network
+  reload bounces netifd's devices, which drops tailscaled's routes until it
+  restarts. Forwarding from the LAN into the tailnet (e.g. to use an exit
+  node for LAN clients) is left for you to add. A config that already has a
+  `tailscale` zone, or a zone covering `tailscale0`, is left alone.
 - Wi-Fi stays **disabled** on first boot, as in stock OpenWrt, so the router
   never broadcasts an open network before you've configured it.
 
@@ -79,7 +89,8 @@ reset while powering on until the LED pattern changes, then browse to
 
 - `packages.txt` — packages baked into the image (one per line, `-` removes)
 - `files/` — files overlaid onto the root filesystem (first-boot
-  `uci-defaults` scripts)
+  `uci-defaults` scripts; these also run on the first boot after each
+  sysupgrade, so they must leave existing config alone)
 - `build.sh` — device profile and the OpenWrt version pin (kept current by
   Renovate, see below)
 

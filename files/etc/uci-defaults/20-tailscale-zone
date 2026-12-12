@@ -1,0 +1,34 @@
+#!/bin/sh
+# Firewall zone for Tailscale. The image ships tailscale, but the stock
+# firewall has no zone for tailscale0, so its default input policy rejects
+# everything arriving over the tailnet: once logged in, the router can't be
+# reached through it. This lets it in; who may connect is then up to the
+# tailnet's access policy. Nothing arrives on tailscale0 until the owner logs
+# in, so a fresh router exposes nothing new.
+#
+# The zone matches the device, deliberately with no netifd interface on
+# tailscale0: a network reload bounces the devices netifd manages, the kernel
+# drops the routes on a link that goes down, and tailscaled doesn't re-add
+# its own, so the router stops answering over the tailnet until tailscaled
+# restarts.
+#
+# No forwarding from the LAN: whether LAN clients may use the tailnet (or an
+# exit node) is the owner's choice. Leaves alone any config that already has
+# a zone named tailscale or covering tailscale0, since uci-defaults also run
+# on the first boot after each sysupgrade.
+for zone in $(uci -q show firewall | sed -n 's/^firewall\.\([^.=]*\)=zone$/\1/p'); do
+	[ "$(uci -q get "firewall.$zone.name")" = tailscale ] && exit 0
+	case " $(uci -q get "firewall.$zone.device") " in
+		*" tailscale0 "*) exit 0 ;;
+	esac
+done
+uci -q batch <<-EOT
+	set firewall.tailscale=zone
+	set firewall.tailscale.name='tailscale'
+	add_list firewall.tailscale.device='tailscale0'
+	set firewall.tailscale.input='ACCEPT'
+	set firewall.tailscale.output='ACCEPT'
+	set firewall.tailscale.forward='REJECT'
+EOT
+uci commit firewall
+exit 0
