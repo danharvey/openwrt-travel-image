@@ -23,6 +23,11 @@ wpad-mbedtls
 # VPN / remote access
 tailscale
 
+# DNS-over-HTTPS proxy (with LuCI page): an encrypted resolver to point
+# dnsmasq at once past any captive portal, instead of the uplink's DNS
+https-dns-proxy
+luci-app-https-dns-proxy
+
 # USB tethering to a phone as a fallback uplink (Android RNDIS/NCM, iPhone)
 kmod-usb-net-rndis
 kmod-usb-net-cdc-ncm

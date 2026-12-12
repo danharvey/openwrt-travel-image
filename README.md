@@ -15,6 +15,8 @@ working router without first needing internet to install anything:
 - full `wpad-mbedtls`, so WPA-Enterprise uplinks work as well as WPA-PSK and
   open networks
 - Tailscale
+- `https-dns-proxy` (with its LuCI app), for DNS-over-HTTPS once past a
+  captive portal (installed, not configured: portals need the uplink's DNS)
 - USB tethering to a phone as a fallback uplink (Android RNDIS/NCM, iPhone)
 - `python3` and an sftp server, so it can be managed with Ansible
 - `prometheus-node-exporter-lua` with the Wi-Fi, netstat, thermal and OpenWrt
@@ -82,6 +84,12 @@ reset while powering on until the LED pattern changes, then browse to
   restarts. Forwarding from the LAN into the tailnet (e.g. to use an exit
   node for LAN clients) is left for you to add. A config that already has a
   `tailscale` zone, or a zone covering `tailscale0`, is left alone.
+- **`https-dns-proxy` is installed but off**
+  (`files/etc/uci-defaults/60-https-dns-proxy-off`). Its package defaults
+  start it at boot and point dnsmasq at it, and DoH can't resolve anything
+  behind a captive portal until you've logged in. Turn it on in LuCI once you've
+  decided how to handle that (e.g. only after the portal). Only the untouched
+  package defaults are changed.
 - Wi-Fi stays **disabled** on first boot, as in stock OpenWrt, so the router
   never broadcasts an open network before you've configured it.
 

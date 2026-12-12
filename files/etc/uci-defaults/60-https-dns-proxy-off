@@ -1,0 +1,19 @@
+#!/bin/sh
+# https-dns-proxy is installed but left off. Its package defaults start it at
+# boot, point dnsmasq at it ('dnsmasq_config_update *') and force all LAN DNS
+# through it, and DoH can't resolve anything behind a captive portal until
+# you've logged in, so a travel router would lose DNS in exactly the hotels
+# it's for. Enable it in LuCI (Services -> DNS HTTPS Proxy) once you've
+# decided how to handle portals.
+#
+# Only acts on the untouched package defaults, so a config someone has set up
+# (e.g. 'dnsmasq_config_update -') survives the re-run after each sysupgrade.
+# Runs after the package's own option migration (50-...).
+[ "$(uci -q get https-dns-proxy.config.dnsmasq_config_update)" = "*" ] || exit 0
+uci -q batch <<-EOT
+	set https-dns-proxy.config.dnsmasq_config_update='-'
+	set https-dns-proxy.config.force_dns='0'
+EOT
+uci commit https-dns-proxy
+/etc/init.d/https-dns-proxy disable 2>/dev/null
+exit 0
