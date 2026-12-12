@@ -1,0 +1,10 @@
+#!/bin/sh
+# Move the LAN off 192.168.1.0/24 on first boot. That subnet is what many
+# hotel, cafe and home networks hand out, and an uplink on the same subnet as
+# the LAN can't be routed. 192.168.8.1 matches the GL.iNet stock firmware, so
+# the router stays where its owner expects it after flashing. Only touches the
+# stock default: a LAN address set any other way is left alone.
+[ "$(uci -q get network.lan.ipaddr)" = "192.168.1.1" ] || exit 0
+uci set network.lan.ipaddr='192.168.8.1'
+uci commit network
+exit 0

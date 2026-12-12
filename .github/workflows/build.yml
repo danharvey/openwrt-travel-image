@@ -1,0 +1,54 @@
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - build.sh
+      - packages.txt
+      - files/**
+      - .github/workflows/build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        id: build
+        run: ./build.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.build.outputs.version }}"
+          # Immutable per-build revision. Each release is v<openwrt-version>-<N>;
+          # N is the next revision for this OpenWrt version, so changing
+          # packages.txt/files on the same version publishes a fresh, distinct
+          # image (v25.12.6-1, -2, ...) instead of clobbering the last one.
+          # A new OpenWrt version starts again at -1.
+          Vre="$(printf '%s' "$V" | sed 's/\./\\./g')"
+          # grep exits 1 when no prior revision exists (first build of a
+          # version); tolerate that under `set -eo pipefail` so N defaults to 0.
+          N="$(gh release list --limit 200 --json tagName -q '.[].tagName' \
+                 | { grep -oE "^v${Vre}-[0-9]+$" || true; } \
+                 | sed -E "s/^v${Vre}-//" \
+                 | sort -n | tail -1)"
+          N=$(( ${N:-0} + 1 ))
+          TAG="v${V}-${N}"
+          # Immutable releases are enabled on this repo: once a release is
+          # published its assets are frozen, so upload to a draft and publish
+          # last. (Creating then uploading would publish an empty release.)
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+            --title "OpenWrt $V (build $N)" \
+            --notes "OpenWrt $V travel router image for the GL.iNet GL-MT3000, built with the official ImageBuilder. Immutable build revision $N — a new revision is published whenever packages.txt or files/ change on the same OpenWrt version."
+          gh release upload "$TAG" \
+            bin/targets/mediatek/filogic/*squashfs-sysupgrade.bin \
+            sha256sums.txt
+          gh release edit "$TAG" --draft=false --latest

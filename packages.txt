@@ -1,0 +1,44 @@
+# Packages baked into the image. One per line, '#' comments, '-' prefix removes
+# a default package. Kernel modules (kmod-*) are matched to the release kernel
+# by the ImageBuilder automatically.
+#
+# Everything needed to get online from a hotel is in the image, so a factory
+# reset or recovery flash away from home still gives a working travel router
+# without first needing internet to install packages.
+
+# Web UI
+luci
+luci-ssl
+
+# Uplink manager: scans and reconnects to known networks, detects captive
+# portals, optional per-uplink MAC randomisation
+travelmate
+luci-app-travelmate
+
+# Full wpad instead of the basic one, so WPA-Enterprise uplinks (eduroam,
+# some hotel/office networks) work as well as WPA-PSK and open ones
+-wpad-basic-mbedtls
+wpad-mbedtls
+
+# VPN / remote access
+tailscale
+
+# USB tethering to a phone as a fallback uplink (Android RNDIS/NCM, iPhone)
+kmod-usb-net-rndis
+kmod-usb-net-cdc-ncm
+kmod-usb-net-ipheth
+usbmuxd
+
+# Config management: python3 lets ansible modules run on the router; dropbear
+# stays (LuCI manages its keys, and sysupgrade keeps /etc/dropbear) with the
+# OpenSSH sftp server added for ansible file transfers
+python3
+openssh-sftp-server
+
+# Monitoring
+prometheus-node-exporter-lua
+prometheus-node-exporter-lua-netstat
+prometheus-node-exporter-lua-openwrt
+prometheus-node-exporter-lua-wifi
+prometheus-node-exporter-lua-wifi_stations
+prometheus-node-exporter-lua-thermal
