@@ -12,7 +12,7 @@
 set -eu
 
 # Renovate keeps this pinned to the latest stable release (docker datasource).
-IMAGEBUILDER="openwrt/imagebuilder:mediatek-filogic-25.12.6@sha256:02190a477f99634eadf49fd6e2ab21c8e4667a605897260d9dc5c4afb9f9b0ea"
+IMAGEBUILDER="openwrt/imagebuilder:mediatek-filogic-25.12.7@sha256:d4b62809ff4890102d2661513a5670d9127b90441d0fc82214cd9d6bfa4b8193"
 
 PROFILE="glinet_gl-mt3000"
 EXTRA_IMAGE_NAME="travel"
